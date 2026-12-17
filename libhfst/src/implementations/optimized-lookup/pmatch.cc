@@ -1663,30 +1663,8 @@ PmatchTransducer::PmatchTransducer(std::istream &is,
     local_variables.pending_passthrough = false;
     local_stack.push(local_variables);
 
-    // Allocate and read tables
-    char *indextab = (char *)malloc(TransitionWIndex::size * index_table_size);
-    char *transitiontab
-        = (char *)malloc(TransitionW::size * transition_table_size);
-    is.read(indextab, TransitionWIndex::size * index_table_size);
-    is.read(transitiontab, TransitionW::size * transition_table_size);
-    char *orig_p = indextab;
-    index_table.reserve(index_table_size);
-    while (index_table_size)
-    {
-        index_table.push_back(TransitionWIndex(indextab));
-        --index_table_size;
-        indextab += TransitionWIndex::size;
-    }
-    free(orig_p);
-    orig_p = transitiontab;
-    transition_table.reserve(transition_table_size);
-    while (transition_table_size)
-    {
-        transition_table.push_back(TransitionW(transitiontab));
-        --transition_table_size;
-        transitiontab += TransitionW::size;
-    }
-    free(orig_p);
+    read_table(is, index_table, index_table_size);
+    read_table(is, transition_table, transition_table_size);
 }
 
 PmatchTransducer::PmatchTransducer(std::vector<TransitionW> transition_vector,

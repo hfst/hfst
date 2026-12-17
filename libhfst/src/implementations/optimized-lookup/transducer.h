@@ -645,6 +645,25 @@ public:
 };
 
 
+// Reads count records of type T from is and appends them to table. The space
+// is reserved up front, and the records are read through a small buffer, so
+// loading a table needs little more memory than the table itself.
+template <class T>
+void read_table(std::istream& is, std::vector<T>& table, size_t count)
+{
+    const size_t chunk = 65536;  // records per read
+    std::vector<char> buffer(T::size * (count < chunk ? count : chunk));
+    table.reserve(table.size() + count);
+    while (count) {
+        size_t n = count < chunk ? count : chunk;
+        is.read(buffer.data(), T::size * n);
+        count -= n;
+        for (char * p = buffer.data(); n; --n, p += T::size) {
+            table.push_back(T(p));
+        }
+    }
+}
+
 template <class T>
 class TransducerTable
 {
@@ -656,15 +675,7 @@ public:
     TransducerTable(
         std::istream& is, TransitionTableIndex index_count): table()
         {
-            char * p = (char*) malloc(T::size * index_count);
-            is.read(p, T::size * index_count);
-            char * p_orig = p;
-            while(index_count) {
-                table.push_back(T(p));
-                --index_count;
-                p += T::size;
-            }
-            free(p_orig);
+            read_table(is, table, index_count);
         }
     TransducerTable(const TransducerTable& t): table(t.table) {}
   
