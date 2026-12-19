@@ -31,8 +31,14 @@ LIB_DIR="${DEPS_DIR}/lib"
 mkdir -p ${INCLUDE_DIR}
 mkdir -p ${LIB_DIR}
 
-OPTIM_FLAGS="-Oz"
-OPTIM_LD_FLAGS="-Oz --closure 1"
+# -O3 rather than -Oz: lookup and model loading are about 20% faster for a
+# .wasm about 12% larger. Set OPTIM_FLAGS=-Oz to optimize for size instead.
+OPTIM_FLAGS="${OPTIM_FLAGS:--O3}"
+OPTIM_LD_FLAGS="${OPTIM_FLAGS} --closure 1"
+
+# Newer Emscripten releases fail to build OpenFST and fail configure's
+# -lembind check, so use a known-good version unless EMSDK_VERSION is set.
+EMSDK_VERSION="${EMSDK_VERSION:-4.0.10}"
 
 NPROC=$(nproc)
 if [ ${NPROC} -gt 1 ]; then
@@ -69,8 +75,8 @@ if ! [ -d emsdk ]; then
 fi
 if [ -z $(which emcc) ]; then
     pushd emsdk
-    ./emsdk install latest
-    ./emsdk activate latest
+    ./emsdk install ${EMSDK_VERSION}
+    ./emsdk activate ${EMSDK_VERSION}
     . emsdk_env.sh
     popd
 fi
@@ -116,8 +122,9 @@ ICU_HEADING='
 ====================== Building ICU ______ ============================
 ======================================================================='
 cd ${DEPS_DIR}
-# ICU_SRC_URL="https://github.com/unicode-org/icu/releases/download/release-77-1/icu4c-77_1-src.tgz"
-ICU_SRC_URL=$(curl -s https://api.github.com/repos/unicode-org/icu/releases/latest | grep '/icu4c-.*-src.tgz"' | cut -d '"' -f 4)
+# Pinned: ICU 79 renamed its source archive (-src.tgz to -sources.tgz), so
+# looking up the latest release no longer finds it.
+ICU_SRC_URL="https://github.com/unicode-org/icu/releases/download/release-77-1/icu4c-77_1-src.tgz"
 ICU_SRC_TGZ=$(basename ${ICU_SRC_URL})
 ICU_DATA_URL=${ICU_SRC_URL/-src.tgz/-data.zip}
 ICU_DATA_ZIP=$(basename ${ICU_DATA_URL})
@@ -221,6 +228,9 @@ fi
 
 autoreconf -fiv
 
+# DYNAMIC_EXECUTION=0 keeps embind from using eval/new Function, so the module
+# can run under a Content-Security-Policy without 'unsafe-eval' (for example in
+# a browser extension).
 emconfigure ./configure \
   --host=wasm32-unknown-emscripten \
   --with-sfst=no \
@@ -243,7 +253,8 @@ emconfigure ./configure \
            -s MODULARIZE=1 \
            -s EXPORT_NAME='createHfstModule' \
            -s INITIAL_MEMORY=64MB \
-           -s MAXIMUM_MEMORY=4GB" \
+           -s MAXIMUM_MEMORY=4GB \
+           -s DYNAMIC_EXECUTION=0" \
   VERBOSE=1
 
 echo "Build libhfst"
