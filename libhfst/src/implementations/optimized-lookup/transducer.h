@@ -485,7 +485,6 @@ public:
         input_symbol(*((SymbolNumber*) p)),
         first_transition_index((*(TransitionTableIndex*)
                                 (p + sizeof(SymbolNumber)))) {}
-    virtual ~TransitionIndex() {}
   
     void write(std::ostream& os, bool weighted) const
         {
@@ -512,8 +511,8 @@ public:
         { return input_symbol; }
   
     bool matches(const SymbolNumber s) const;
-    virtual bool final(void) const;
-    virtual Weight final_weight(void) const { return 0.0; }
+    bool final(void) const;
+    Weight final_weight(void) const { return 0.0; }
   
     static TransitionIndex create_final()
         { return TransitionIndex(NO_SYMBOL_NUMBER, 1); }
@@ -582,9 +581,7 @@ public:
         target_index(*(TransitionTableIndex*) (p + 2 * sizeof(SymbolNumber)))
         {}
   
-    virtual ~Transition() {}
-  
-    virtual void write(std::ostream& os, bool weighted) const
+    void write(std::ostream& os, bool weighted) const
         {
             os.write(reinterpret_cast<const char*>(&input_symbol),
                      sizeof(input_symbol));
@@ -597,15 +594,15 @@ public:
             }
         }
 
-    virtual void display() const;
+    void display() const;
 
     TransitionTableIndex get_target(void) const {return target_index;}
     SymbolNumber get_output_symbol(void) const {return output_symbol;}
     SymbolNumber get_input_symbol(void) const {return input_symbol;}
   
     bool matches(const SymbolNumber s) const;
-    virtual bool final(void) const;
-    virtual Weight get_weight(void) const { return 0.0; }
+    bool final(void) const;
+    Weight get_weight(void) const { return 0.0; }
 };
 
 class TransitionW : public Transition
@@ -732,6 +729,10 @@ public:
         TransitionTableIndex i) const = 0;
     virtual Weight get_final_weight(
         TransitionTableIndex i) const = 0;
+    virtual void write_index(
+        TransitionTableIndex i, std::ostream& os, bool weighted) const = 0;
+    virtual void write_transition(
+        TransitionTableIndex i, std::ostream& os, bool weighted) const = 0;
   
     virtual void display() const {}
 };
@@ -777,6 +778,12 @@ public:
         { return index_table[i].final(); }
     Weight get_final_weight(TransitionTableIndex i) const
         { return index_table[i].final_weight(); }
+    void write_index(TransitionTableIndex i, std::ostream& os,
+                     bool weighted) const
+        { index_table[i].write(os, weighted); }
+    void write_transition(TransitionTableIndex i, std::ostream& os,
+                          bool weighted) const
+        { transition_table[i].write(os, weighted); }
   
     void display() const
         {
