@@ -51,7 +51,7 @@ unsigned int hfst_ol_to_hfst_basic_add_state
         basic->set_final_weight(new_state,
                                 weighted ?
                                 hfst::double_to_float
-                                (dynamic_cast<const hfst_ol::TransitionWIndex&>
+                                (static_cast<const hfst_ol::TransitionWIndex&>
                                  (transition_index).final_weight()) :
                                 (float)0.0);
     }
@@ -66,7 +66,7 @@ unsigned int hfst_ol_to_hfst_basic_add_state
         basic->set_final_weight(new_state,
                                 weighted ?
                                 hfst::double_to_float
-                                (dynamic_cast<const hfst_ol::TransitionW&>
+                                (static_cast<const hfst_ol::TransitionW&>
                                  (transition).get_weight()) :
                                 (float)0.0);
     }
@@ -129,7 +129,7 @@ unsigned int hfst_ol_to_hfst_basic_add_state
                  (state_map[transition.get_target()],
                   symbols[transition.get_input_symbol()],
                   symbols[transition.get_output_symbol()],
-                  weighted ? dynamic_cast<const hfst_ol::TransitionW&>
+                  weighted ? static_cast<const hfst_ol::TransitionW&>
                   (transition).get_weight() : 0 ));
           }
       }
