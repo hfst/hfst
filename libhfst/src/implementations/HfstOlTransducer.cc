@@ -245,7 +245,7 @@ void HfstOlInputStream::ignore(unsigned int n)
         {
           final = true;
           final_weight = t->get_header().probe_flag(hfst_ol::Weighted) ?
-              dynamic_cast<const hfst_ol::TransitionWIndex&>
+              static_cast<const hfst_ol::TransitionWIndex&>
             (t->get_index(s)).final_weight() : 0.0f;
         }
       }
@@ -255,7 +255,7 @@ void HfstOlInputStream::ignore(unsigned int n)
         {
           final = true;
           final_weight = t->get_header().probe_flag(hfst_ol::Weighted) ?
-              dynamic_cast<const hfst_ol::TransitionW&>
+              static_cast<const hfst_ol::TransitionW&>
             (t->get_transition(s)).get_weight() : 0.0f;
         }
       }
@@ -283,7 +283,7 @@ void HfstOlInputStream::ignore(unsigned int n)
         {
           final = true;
           final_weight = t->get_header().probe_flag(hfst_ol::Weighted) ?
-              dynamic_cast<const hfst_ol::TransitionWIndex&>
+              static_cast<const hfst_ol::TransitionWIndex&>
             (t->get_index(s)).final_weight() : 0.0f;
         }
       }
@@ -293,7 +293,7 @@ void HfstOlInputStream::ignore(unsigned int n)
         {
           final = true;
           final_weight = t->get_header().probe_flag(hfst_ol::Weighted) ?
-              dynamic_cast<const hfst_ol::TransitionW&>
+              static_cast<const hfst_ol::TransitionW&>
             (t->get_transition(s)).get_weight() : 0.0f;
         }
       }
@@ -400,7 +400,7 @@ void HfstOlInputStream::ignore(unsigned int n)
         (t, transition.get_target(), all_visitations, path_visitations,
          /*lbuffer,lp, ubuffer,up,*/
          weight_sum + (t->get_header().probe_flag(hfst_ol::Weighted) ?
-                       dynamic_cast<const hfst_ol::TransitionW&>(transition)
+                       static_cast<const hfst_ol::TransitionW&>(transition)
                        .get_weight() : 0.0f),
          callback, cycles, fd_state_stack, filter_fd, spv);
 

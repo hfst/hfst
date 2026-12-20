@@ -861,9 +861,9 @@ void Transducer::write(std::ostream& os) const
     header->write(os);
     alphabet->write(os);
     for(size_t i=0;i<header->index_table_size();i++)
-      tables->get_index(hfst::size_t_to_uint(i)).write(os, header->probe_flag(Weighted));
+      tables->write_index(hfst::size_t_to_uint(i), os, header->probe_flag(Weighted));
     for(size_t i=0;i<header->target_table_size();i++)
-      tables->get_transition(hfst::size_t_to_uint(i)).write(os, header->probe_flag(Weighted));
+      tables->write_transition(hfst::size_t_to_uint(i), os, header->probe_flag(Weighted));
 }
 
 Transducer * Transducer::copy(Transducer * t, bool weighted)
@@ -1002,7 +1002,7 @@ STransition Transducer::take_epsilons(const TransitionTableIndex i) const
     }
     return STransition(get_transition(i).get_target(),
                        get_transition(i).get_output_symbol(),
-                       get_transition(i).get_weight());
+                       tables->get_weight(i));
 }
 
 STransition Transducer::take_epsilons_and_flags(const TransitionTableIndex i)
@@ -1013,7 +1013,7 @@ STransition Transducer::take_epsilons_and_flags(const TransitionTableIndex i)
     }
     return STransition(get_transition(i).get_target(),
                        get_transition(i).get_output_symbol(),
-                       get_transition(i).get_weight());
+                       tables->get_weight(i));
 }
 
 STransition Transducer::take_non_epsilons(const TransitionTableIndex i,
@@ -1024,15 +1024,15 @@ STransition Transducer::take_non_epsilons(const TransitionTableIndex i,
     }
     return STransition(get_transition(i).get_target(),
                        get_transition(i).get_output_symbol(),
-                       get_transition(i).get_weight());
+                       tables->get_weight(i));
 }
 
 Weight Transducer::final_weight(const TransitionTableIndex i) const
 {
     if (i >= TRANSITION_TARGET_TABLE_START) {
-        return get_transition(i - TRANSITION_TARGET_TABLE_START).get_weight();
+        return tables->get_weight(i - TRANSITION_TARGET_TABLE_START);
     } else {
-        return get_index(i).final_weight();
+        return tables->get_final_weight(i);
     }
 }
 
